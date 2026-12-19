@@ -1,5 +1,6 @@
 import { getBlob } from './db';
 import type { AudioClip, Project } from './model';
+import { preferPlaybackAudio } from './platform';
 
 // ---------------------------------------------------------------------------
 // Shared AudioContext
@@ -7,7 +8,10 @@ import type { AudioClip, Project } from './model';
 
 let ctx: AudioContext | null = null;
 export function getAudioContext(): AudioContext {
-  ctx ??= new AudioContext({ sampleRate: 44100 });
+  if (!ctx) {
+    preferPlaybackAudio();
+    ctx = new AudioContext({ sampleRate: 44100 });
+  }
   return ctx;
 }
 export async function resumeAudio(): Promise<AudioContext> {

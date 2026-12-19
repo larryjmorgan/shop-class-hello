@@ -49,8 +49,9 @@ export function StoriesShelf({ onHome, onNew, onEdit, onOpenStudio }: { onHome: 
     setBusy(true);
     try {
       const { blob, counts } = await makeBackup();
-      download(blob, backupFileName());
-      setNote(`Backup saved to your Downloads: ${counts.stories} ${counts.stories === 1 ? 'story' : 'stories'} and ${counts.painted} painted ${counts.painted === 1 ? 'friend' : 'friends'}. Move it to iCloud Drive (or anywhere safe) to keep it.`);
+      const how = await download(blob, backupFileName());
+      if (how === 'cancelled') { setNote('Backup not saved.'); return; }
+      setNote(`Backup saved${how === 'downloaded' ? ' to your Downloads' : ''}: ${counts.stories} ${counts.stories === 1 ? 'story' : 'stories'} and ${counts.painted} painted ${counts.painted === 1 ? 'friend' : 'friends'}. Move it to iCloud Drive (or anywhere safe) to keep it.`);
     } catch {
       setNote('Sorry, the backup could not be made.');
     } finally {
@@ -147,7 +148,7 @@ export function StoriesShelf({ onHome, onNew, onEdit, onOpenStudio }: { onHome: 
               </button>
               {parent && (
                 <div className="movie-tools">
-                  <button className="btn small" onClick={async () => { const b = await loadMovie(m.id); if (b) download(b, `${safeName('puppet-movie')}.${m.ext}`); }} aria-label="Save this movie to the computer">⬇ Save</button>
+                  <button className="btn small" onClick={async () => { const b = await loadMovie(m.id); if (b) await download(b, `${safeName('puppet-movie')}.${m.ext}`); }} aria-label="Save this movie">⬇ Save</button>
                   <button className="btn small danger" onClick={async () => { if (window.confirm('Delete this movie for good?')) { await removeMovie(m.id); setTick((t) => t + 1); } }} aria-label="Delete this movie">🗑 Delete</button>
                 </div>
               )}

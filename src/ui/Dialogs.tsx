@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { elevenVoices, findMissingAudio, getElevenKey, setElevenKey } from '../audio';
 import { countDraftLines, exportVideo, pickMime } from '../exporter';
 import { fmtTime, type AudioClip, type Project } from '../model';
+import { canShareFile, isAppleTouch, isAppleWebKit, shareFile } from '../platform';
 import { safeName } from '../projectFile';
 import { pause } from '../transport';
 import { useStore } from '../store';
@@ -62,6 +63,7 @@ export function ExportDialog({ onClose, project: given }: { onClose: () => void;
   const [label, setLabel] = useState('');
   const [error, setError] = useState('');
   const [url, setUrl] = useState('');
+  const [video, setVideo] = useState<Blob | null>(null);
   const [ext, setExt] = useState<'mp4' | 'webm'>('mp4');
   const [skipped, setSkipped] = useState(0);
   const [hiddenTab, setHiddenTab] = useState(false);
@@ -69,6 +71,7 @@ export function ExportDialog({ onClose, project: given }: { onClose: () => void;
   const abort = useRef<AbortController | null>(null);
   const mime = pickMime();
   const silent = countDraftLines(project);
+  const fileName = `${safeName(project.title)}.${ext}`;
 
   useEffect(() => { void findMissingAudio(project).then(setMissing); }, [project]);
 
@@ -85,6 +88,7 @@ export function ExportDialog({ onClose, project: given }: { onClose: () => void;
     try {
       const r = await exportVideo(project, { height, fps: 30, signal: abort.current.signal, onProgress: (f, l) => { setProgress(f); setLabel(l); } });
       setUrl(URL.createObjectURL(r.blob));
+      setVideo(r.blob);
       setExt(r.ext);
       setSkipped(r.draftLinesWithoutVoice);
       setHiddenTab(r.tabWasHidden);
@@ -116,11 +120,11 @@ export function ExportDialog({ onClose, project: given }: { onClose: () => void;
             </select>
           </label>
           <ul className="notes">
-            <li>Exporting runs in <b>real time</b>: about {Math.ceil(project.duration)} seconds. Keep this tab open and visible until it finishes.</li>
+            <li>Exporting runs in <b>real time</b>: about {Math.ceil(project.duration)} seconds. Keep this tab open and visible until it finishes{isAppleTouch() ? ' (on an iPad: keep the app on screen and don’t lock it)' : ''}.</li>
             {silent > 0 && <li className="warn">⚠ {silent} voice clip{silent > 1 ? 's have' : ' has'} no voice yet, so {silent > 1 ? 'they' : 'it'} will be <b>silent</b> in the video.</li>}
             {missing.length > 0 && <li className="warn">⚠ {missing.length} clip{missing.length > 1 ? 's have' : ' has'} lost {missing.length > 1 ? 'their' : 'its'} audio on this device ({missing.slice(0, 3).map((m) => `“${m.label}”`).join(', ')}{missing.length > 3 ? '…' : ''}) and will be silent. Record or generate {missing.length > 1 ? 'them' : 'it'} again.</li>}
             {project.audio.length === 0 && <li>No sound added yet. The video will be silent.</li>}
-            {mime && !/avc1/.test(mime) && <li>This browser saves <b>.webm</b> (or a non-H.264 file). YouTube and computers play it; for iPads/iPhones convert it to .mp4 with <code>scripts/to-mp4.sh</code> (see README). Chrome on desktop usually saves a ready-to-share .mp4.</li>}
+            {mime && !/avc1/.test(mime) && !(isAppleWebKit() && mime.startsWith('video/mp4')) && <li>This browser saves <b>.webm</b> (or a non-H.264 file). YouTube and computers play it; for iPads/iPhones convert it to .mp4 with <code>scripts/to-mp4.sh</code> (see README). Chrome on desktop usually saves a ready-to-share .mp4.</li>}
           </ul>
           <button className="btn primary big" disabled={!mime} onClick={run}>🎬 Start export</button>
         </>
@@ -138,8 +142,10 @@ export function ExportDialog({ onClose, project: given }: { onClose: () => void;
           {hiddenTab && <p className="hint warn">⚠ This tab was in the background while recording, so parts of the picture may be frozen. Watch the preview; if it looks wrong, export again and keep this tab visible.</p>}
           {skipped > 0 && <p className="hint warn">{skipped} line{skipped > 1 ? 's have' : ' has'} no voice and {skipped > 1 ? 'are' : 'is'} silent in this file.</p>}
           <div className="row-btns">
-            <a className="btn primary" href={url} download={`${safeName(project.title)}.${ext}`}>⬇ Download .{ext}</a>
-            <button className="btn" onClick={() => { URL.revokeObjectURL(url); setUrl(''); setPhase('idle'); }}>Make another</button>
+            {video && isAppleTouch() && canShareFile(video, fileName)
+              ? <button className="btn primary" onClick={() => void shareFile(video, fileName)}>📤 Save to Photos or Files</button>
+              : <a className="btn primary" href={url} download={fileName}>⬇ Download .{ext}</a>}
+            <button className="btn" onClick={() => { URL.revokeObjectURL(url); setUrl(''); setVideo(null); setPhase('idle'); }}>Make another</button>
           </div>
         </>
       )}

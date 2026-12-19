@@ -1,3 +1,4 @@
+import { canShareFile, isAppleTouch, shareFile } from './platform';
 import { getBlob, putBlob } from './db';
 import { normalizeProject, type Project } from './model';
 
@@ -43,7 +44,22 @@ export async function projectFromFile(file: File): Promise<Project> {
   return project;
 }
 
-export function download(blob: Blob, name: string) {
+/**
+ * Saves a file. On an iPad/iPhone this opens the share sheet (Save to Files, Save Video to Photos, AirDrop), because
+ * a plain download link is unreliable in an app added to the Home Screen. Elsewhere it is a normal download.
+ * Resolves 'shared' / 'downloaded', or 'cancelled' if the share sheet was closed without saving.
+ */
+export async function download(blob: Blob, name: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  if (isAppleTouch() && canShareFile(blob, name)) {
+    const r = await shareFile(blob, name);
+    if (r !== 'failed') return r;
+    // 'failed' usually means too long passed since the tap (e.g. a big backup); fall back to a download link.
+  }
+  downloadLink(blob, name);
+  return 'downloaded';
+}
+
+function downloadLink(blob: Blob, name: string) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;

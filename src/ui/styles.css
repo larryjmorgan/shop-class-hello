@@ -19,6 +19,9 @@
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
+/* iPad: no grey flash on tap, no page rubber-banding, no font resizing on rotate */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { overscroll-behavior: none; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.35 var(--font); overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 kbd { background: var(--line); border-radius: 4px; padding: 0 5px; font-size: 12px; }
@@ -31,7 +34,7 @@ small { color: var(--muted); font-size: 12px; margin-left: 6px; }
 .grow { flex: 1; }
 
 /* minmax(0,1fr): without it the single column grows to fit a long timeline and the whole page stretches sideways */
-.app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 300px; }
+.app { height: 100%; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 300px; }
 .timeline, .workspace, .topbar { min-width: 0; }
 
 .app.tall { grid-template-rows: auto minmax(0, 1fr) min(560px, 62vh); }
@@ -123,7 +126,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .stage { width: auto; }
 .stage canvas, .stage .overlay { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
 .stage canvas { background: #fff; }
-.overlay { touch-action: none; cursor: default; }
+.overlay { touch-action: none; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sel-box { fill: none; stroke: var(--accent); stroke-width: 4; stroke-dasharray: 14 8; pointer-events: none; }
 .sel-line { stroke: var(--accent); stroke-width: 4; pointer-events: none; }
 .handle { fill: #fff; stroke: var(--accent); stroke-width: 5; }
@@ -153,7 +156,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .ruler .lane { cursor: pointer; background: repeating-linear-gradient(90deg, transparent 0 0); }
 .tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); font-size: 11px; color: var(--muted); padding-left: 3px; pointer-events: none; display: flex; align-items: center; }
 
-.bar { position: absolute; border-radius: 9px; border: 2px solid rgba(0,0,0,.18); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; padding: 0 10px; overflow: hidden; white-space: nowrap; cursor: grab; user-select: none; touch-action: none; }
+.bar { position: absolute; border-radius: 9px; border: 2px solid rgba(0,0,0,.18); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; padding: 0 10px; overflow: hidden; white-space: nowrap; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .bar.selected { outline: 3px solid var(--ink); outline-offset: 0; z-index: 3; }
 .bar-label { overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .grip { position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: rgba(255,255,255,.28); }
@@ -166,7 +169,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .bar.aud.voice.needs-voice { background: repeating-linear-gradient(45deg, #ff5d8f 0 10px, #ff86ac 10px 20px); }
 .bar.aud.music { background: #3c8dad; }
 .bar.aud.sfx { background: #d29a00; }
-.kf { position: absolute; width: 14px; height: 14px; background: #ffd23f; border: 2px solid #5a3d00; transform: rotate(45deg); z-index: 4; cursor: ew-resize; touch-action: none; }
+.kf { position: absolute; width: 14px; height: 14px; background: #ffd23f; border: 2px solid #5a3d00; transform: rotate(45deg); z-index: 4; cursor: ew-resize; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .kf.selected { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); z-index: 5; }
 .playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); z-index: 9; pointer-events: none; }
 .ph-flag { position: absolute; top: 0; left: -18px; background: var(--danger); color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 6px; }

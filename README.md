@@ -43,7 +43,7 @@ Other scripts: `npm run build` (type-check + production build into `dist/`), `np
 
 Use a current **Chrome or Edge**. It has only been tested in Chromium; Safari and Firefox are untested (see "Exporting").
 
-To use it on an iPad or share it with family, **put it online over https** (next section).
+To use it on an iPad, see [Use it as an iPad app](#use-it-as-an-ipad-app); to share it with family, **put it online over https** (next section).
 
 ## The kids' corner (for a young child)
 
@@ -195,7 +195,21 @@ Every push to `main` is built by `.github/workflows/deploy.yml`, which always at
 
 **Anywhere else:** run `npm run build` and upload the `dist/` folder to any static host (Netlify Drop, Cloudflare Pages, a school/web server). The build uses relative links, so it works at a site root or in a sub-folder.
 
-**Install it:** on an iPad/iPhone open the page in Safari → Share → **Add to Home Screen**. In Chrome/Edge use the install icon in the address bar (or ⋮ → *Install StoryBox*). Updates arrive by themselves the next time you open the app online (Help shows the build number).
+**Install it:** on an iPad/iPhone see [Use it as an iPad app](#use-it-as-an-ipad-app) below. In Chrome/Edge use the install icon in the address bar (or ⋮ → *Install StoryBox*). Updates arrive by themselves the next time you open the app online (Help shows the build number).
+
+### Use it as an iPad app
+
+1. On the iPad, open `https://larryjmorgan.github.io/shop-class-hello/` in **Safari** (once, while online).
+2. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**. A StoryBox icon appears on the Home Screen.
+3. Open it from that icon from now on. It runs full screen with no address bar, works **offline**, and its stories are safer from Safari's clean-up of unused websites than in a normal tab.
+
+What's different on an iPad:
+
+* **Saving** (videos, backups, project files) opens the iPad's share sheet: **Save Video** puts a movie in Photos, **Save to Files** puts a backup in iCloud Drive, or AirDrop it.
+* **Sound plays even when the iPad is set to silent** (iPadOS 16.4 and later).
+* **Videos are .mp4** and play in Photos. Keep the app on screen while it records (it records in real time).
+* **Automatic backup** isn't available in Safari; use **💾 Back up everything** now and then.
+* **To keep a child inside the app**, turn on **Guided Access** (Settings → Accessibility → Guided Access, then triple-click the top or Home button while StoryBox is open). The 🔒 sum stops a toddler reaching the Studio, but it can't stop them swiping out of the app.
 
 Stories (and any ElevenLabs audio) stay on the device that made them (they are not uploaded anywhere). To move everything to another device, use **💾 Back up everything** and **📂 Restore a backup** there.
 
@@ -212,7 +226,7 @@ Stories (and any ElevenLabs audio) stay on the device that made them (they are n
 * Stories live in this browser's storage on this device; use **💾 Back up everything** for backups. **Safari (iPad/iPhone) can erase a website's stored data after about a week of not using it**; installing the app to the Home Screen is reported to avoid that, but save a project file for anything you care about.
 * Sound is scheduled when you press Play, so changes you make to voices/music *while it is playing* are heard on the next play (pictures update immediately).
 * Audio of clips you delete stays in browser storage while the story exists (Undo needs them); deleting the whole story erases the ones nothing else uses.
-* Offline use and Add-to-Home-Screen were verified in Chrome (including a simulated sub-folder deployment and update), **not** on a real iPad.
+* Offline use and Add-to-Home-Screen were verified in Chrome (including a simulated sub-folder deployment and update), **not** on a real iPad. The iPad-specific paths (share sheet, safe areas, video format choice) were checked in Chrome pretending to be an iPad, not in real Safari.
 
 ## Code map
 
