@@ -132,13 +132,13 @@ export function App({ onKidMode }: { onKidMode?: () => void } = {}) {
             <button onClick={() => { pause(); setTime(0); newStory(); }}>✨ New story</button>
             <button onClick={() => { pause(); setTime(0); newSampleStory(); }}>🐰 New story from the sample</button>
             <button onClick={async () => {
-              try { download(await projectToFile(getState().project), `${safeName(getState().project.title)}.storybox.json`); }
+              try { await download(await projectToFile(getState().project), `${safeName(getState().project.title)}.storybox.json`); }
               catch { alert('Sorry, the project file could not be created.'); }
             }}>💾 Save file…</button>
             <button onClick={() => fileRef.current?.click()}>📂 Add a story from a file…</button>
             <hr />
             <button onClick={async () => {
-              try { const { blob } = await makeBackup(); download(blob, backupFileName()); }
+              try { const { blob } = await makeBackup(); await download(blob, backupFileName()); }
               catch { alert('Sorry, the backup could not be made.'); }
             }} title="All stories (kids' and Studio), painted friends and Learn levels in one file">🗄 Back up everything…</button>
             <button onClick={() => restoreRef.current?.click()}>♻ Restore a backup…</button>

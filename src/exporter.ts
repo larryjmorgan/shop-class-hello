@@ -1,6 +1,7 @@
 import { preloadAudio, resumeAudio, startPlayback } from './audio';
 import type { Project } from './model';
 import { STAGE_H, STAGE_W } from './model';
+import { isAppleWebKit } from './platform';
 import { preloadProject, renderFrame } from './render';
 
 export interface ExportOptions {
@@ -30,9 +31,14 @@ const CANDIDATES = [
   'video/mp4',
 ];
 
+// Safari records H.264 MP4 under the plain 'video/mp4' name, and newer Safari can ALSO record WebM, which the
+// iPad's Photos app won't take. So on Apple devices plain MP4 goes straight after the explicit H.264 entries.
+const APPLE_CANDIDATES = [CANDIDATES[0], CANDIDATES[1], 'video/mp4;codecs=avc1', 'video/mp4', ...CANDIDATES.slice(2, 5)];
+
 export function pickMime(): string | null {
   if (typeof MediaRecorder === 'undefined') return null;
-  return CANDIDATES.find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
+  const list = isAppleWebKit() ? APPLE_CANDIDATES : CANDIDATES;
+  return list.find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
 }
 
 export function countDraftLines(p: Project): number {
